@@ -19,16 +19,18 @@ The French national health insurance (Assurance Maladie) reimbursed **€27.4 bn
 | # | Finding | Evidence |
 |---|---|---|
 | 1 | **Spending is rising on cost, not on volume.** | +43% spending (6.2% a year) for +1% boxes; the average reimbursed cost per box went from €8.28 to €11.79 |
-| 2 | **Price regulation is working but is outpaced.** | Cheaper boxes of existing drugs saved €5.1 bn; more volume of existing (increasingly expensive) drugs added €8.0 bn and drugs launched since 2019 added €5.8 bn |
+| 2 | **Price regulation is working but is outpaced.** | Cheaper boxes of existing drugs saved €4.4 bn (€3.7–5.1 bn depending on the method); more volume of existing, increasingly expensive drugs added €7.3 bn and drugs launched since 2019 added €5.8 bn |
 | 3 | **Growth is highly concentrated.** | 10 of ~80 therapeutic classes = 92% of the increase; one molecule (tafamidis, cardiac amyloidosis) = 12% of it on its own |
 | 4 | **Hospitals drive it.** | Drugs prescribed by hospital doctors and dispensed in community pharmacies: +76% since 2019, **70% of the growth**; GP prescriptions: +12% |
-| 5 | **Generics are a mature lever; biosimilars are not.** | 87% of boxes are generics where a generic exists (≈ €0.4 bn left). For the newest biosimilar markets (aflibercept, omalizumab, denosumab, ustekinumab), the originator still holds 80–100% of boxes (≈ €0.5 bn indicative) |
+| 5 | **Generics are a mature lever; biosimilars are just starting.** | 87% of boxes are generics where a generic exists (≈ €0.4 bn left). Ustekinumab biosimilars have been sold since 2024, yet the originator still holds 81% of boxes. Aflibercept, omalizumab and denosumab biosimilars only arrived in 2025: that next wave is worth ≈ €0.3 bn a year, an order of magnitude |
+
+All amounts are reimbursements **before the confidential rebates** that manufacturers pay back to the state. These rebates rose from €1.2 bn in 2016 to €9.0 bn in 2024 ([DREES](https://drees.solidarites-sante.gouv.fr/publications-communique-de-presse/les-dossiers-de-la-drees/260701_medicaments-remboursables)), so net growth is markedly lower than the gross figures above.
 
 ### Recommendations
 
 1. **Focus cost-containment on a short list.** Fifty molecules (under 5% of the 1,097 reimbursed) make up 48% of spending: monitor and renegotiate these, starting with oncology, immunology, tafamidis and cystic fibrosis.
 2. **Manage hospital-initiated prescriptions as a budget of their own.** They are now half of community drug spending and most of its growth. Prescription guidelines and feedback to hospitals have more impact than targeting GPs.
-3. **Accelerate the next biosimilar wave.** Aflibercept alone represents ≈ €220 M of indicative savings. Older biosimilar markets show what is reachable (originator down to 32% of boxes for adalimumab, 4% for filgrastim): the same levers (substitution at the pharmacy, prescriber incentives) should be applied early to the newly launched ones.
+3. **Make the next biosimilar wave count from day one.** Ustekinumab shows the risk: two years after biosimilars arrived, the originator still holds 81% of boxes. Aflibercept, omalizumab and denosumab biosimilars arrived in 2025, and aflibercept alone represents ≈ €220 M of indicative savings. Older markets show what is reachable (originator down to 32% of boxes for adalimumab, 4% for filgrastim): apply the same levers (substitution at the pharmacy, prescriber incentives) from launch.
 4. **Plan for paediatric rare-disease therapies.** Spending on under-20s doubled (+104%), driven by cystic fibrosis treatments and vaccines. These high-cost, long-duration treatments need multi-year budgeting.
 
 ---
@@ -42,8 +44,9 @@ The French national health insurance (Assurance Maladie) reimbursed **€27.4 bn
 ![Growth bridge](outputs/figures/02_growth_bridge.png)
 
 The bridge splits the €8.3 bn increase molecule by molecule:
-- **Volume**: change in boxes of each molecule sold both years, valued at its 2019 cost per box. The number of boxes is flat overall, so this effect comes from boxes moving towards expensive molecules (e.g. tafamidis, apixaban, aflibercept).
-- **Price & mix**: change in each molecule's reimbursed cost per box (price cuts, generic entry, pack-size changes).
+- **Volume**: change in boxes of each molecule sold both years, valued at its average 2019/2025 cost per box. The number of boxes is flat overall, so this effect comes from boxes moving towards expensive molecules (e.g. tafamidis, apixaban, aflibercept).
+- **Price & mix**: change in each molecule's reimbursed cost per box (price cuts, generic entry, pack-size changes), valued at its average 2019/2025 boxes.
+- The split between volume and price depends on the method. Valuing each effect at the average of both years is the symmetric choice; holding prices or volumes at one year instead moves price & mix between −€3.7 bn and −€5.1 bn.
 - **Launches / withdrawals**: molecules reimbursed in 2025 but not in 2019, and the reverse.
 
 ## 3. Ten therapeutic classes explain 92% of the growth
@@ -58,7 +61,7 @@ The bridge splits the €8.3 bn increase molecule by molecule:
 
 ![Prescribers](outputs/figures/05_prescribers.png)
 
-## 6. The next biosimilar wave is still untapped
+## 6. The next biosimilar wave is just starting
 
 ![Biosimilars](outputs/figures/06_biosimilars.png)
 
@@ -91,12 +94,12 @@ The processed tables are versioned, so steps 3 to 5 run without downloading anyt
 
 ### Choices and limitations
 
-- **Gross amounts.** Figures are reimbursements before the confidential rebates that manufacturers pay to the state, which are significant for recent, expensive drugs. Net growth is lower.
+- **Gross amounts.** Figures are reimbursements before the confidential rebates that manufacturers pay to the state: €9.0 bn in 2024 according to the [DREES](https://drees.solidarites-sante.gouv.fr/publications-communique-de-presse/les-dossiers-de-la-drees/260701_medicaments-remboursables), concentrated on recent, expensive drugs. Net growth is markedly lower.
 - **Community pharmacies only.** Drugs given in hospital are not in Open Medic, so this is not total drug spending.
 - **ATC versions.** WHO revises the ATC classification every year. Retired codes are mapped to their 2025 equivalent through the molecule name (76 codes), so a drug that was reclassified is not counted as a launch.
 - **Boxes as volume.** A box is a crude unit (pack sizes and strengths vary). The "volume" and "price & mix" effects should be read together.
 - **Prescriber codes.** Code 90 is grouped as hospital and salaried doctors, 1 as GPs, the other medical codes as private specialists, and 98 / 99 as other / unknown.
-- **Generic and biosimilar savings are indicative.** They value the originator's boxes at the average generic or biosimilar cost per box, without adjusting for pack size or strength. The generic flag was recoded in 2022, so generic uptake is measured on 2025 only. Biosimilar markets are identified by brand name for 14 biologics.
+- **Generic and biosimilar savings are indicative.** They value the originator's boxes at the average generic or biosimilar cost per box, without adjusting for pack size or strength. The generic flag was recoded in 2022, so generic uptake is measured on 2025 only. Biosimilar markets are identified by brand name for 14 biologics. Where biosimilars launched only in 2025, savings rest on a few hundred biosimilar boxes and their prices.
 - **Regions.** Growth is not adjusted for population change.
 
 ## Repository structure

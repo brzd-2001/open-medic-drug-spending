@@ -98,9 +98,11 @@ def biosimilars():
     b = pd.read_csv(TABLES / "biosimilar_uptake.csv").sort_values("originator_share_of_boxes_pct")
     fig = go.Figure(go.Bar(
         y=[molecule_en(x) for x in b.L_ATC5], x=b.originator_share_of_boxes_pct, orientation="h",
-        marker_color=ORANGE, text=[f"{s:.0f}%" for s in b.originator_share_of_boxes_pct], textposition="outside",
-        customdata=b[["total_rem_m", "indicative_savings_m"]],
+        marker_color=[YELLOW if y == b.first_biosimilar_year.max() else ORANGE for y in b.first_biosimilar_year],
+        text=[f"{s:.0f}%" for s in b.originator_share_of_boxes_pct], textposition="outside",
+        customdata=b[["total_rem_m", "indicative_savings_m", "first_biosimilar_year"]],
         hovertemplate="%{y}<br>Originator share: %{x:.0f}%<br>2025 spending: %{customdata[0]:,.0f} M EUR"
+                      "<br>Biosimilars since: %{customdata[2]:.0f}"
                       "<br>Indicative savings: %{customdata[1]:,.0f} M EUR<extra></extra>"))
     return layout(fig, "", xaxis_title="Originator brand share of boxes, 2025 (%)", xaxis_range=[0, 115], height=480)
 
@@ -188,13 +190,13 @@ TEMPLATE = """<!DOCTYPE html>
 <li><b>Spending is rising on cost, not on volume.</b> The number of boxes dispensed is flat, but the average reimbursed cost per box rose by 42%.</li>
 <li><b>Growth is concentrated.</b> Ten therapeutic classes, led by cancer drugs, immunology, tafamidis and cystic-fibrosis treatments, account for over 90% of the increase.</li>
 <li><b>Hospitals drive it.</b> Drugs prescribed by hospital doctors and dispensed in community pharmacies make up 70% of the growth.</li>
-<li><b>Generics are a mature lever; biosimilars are not.</b> Where both exist, 87% of boxes are generics. For the newest biosimilar markets (aflibercept, omalizumab, denosumab, ustekinumab), the originator still holds 80–100% of boxes.</li>
+<li><b>Generics are a mature lever; biosimilars are just starting.</b> Where both exist, 87% of boxes are generics. Ustekinumab biosimilars have been sold since 2024, yet the originator still holds 81% of boxes; aflibercept, omalizumab and denosumab biosimilars only arrived in 2025.</li>
 </ol>
-<p class="note">Figures are gross reimbursements, before confidential rebates paid by manufacturers. See the <a href="https://github.com/brzd-2001/open-medic-drug-spending">repository</a> for methods and limitations.</p>
+<p class="note">All amounts are reimbursements before the confidential rebates that manufacturers pay back to the state. These rebates rose from €1.2 bn in 2016 to €9.0 bn in 2024 (<a href="https://drees.solidarites-sante.gouv.fr/publications-communique-de-presse/les-dossiers-de-la-drees/260701_medicaments-remboursables">DREES</a>), so net growth is markedly lower. See the <a href="https://github.com/brzd-2001/open-medic-drug-spending">repository</a> for methods and limitations.</p>
 </section>
 
 <section><h2>What changed between 2019 and 2025</h2>
-<p>Molecule by molecule: more boxes of existing drugs, cheaper boxes (price cuts, generics), and drugs launched since 2019.</p>{bridge}</section>
+<p>Molecule by molecule: more boxes of existing drugs, cheaper boxes (price cuts, generics), and drugs launched since 2019. Volume and price are split symmetrically; depending on the method, cheaper boxes saved €3.7–5.1 bn.</p>{bridge}</section>
 
 <section><h2>Explore a therapeutic class</h2><p>Reimbursed spending per year, top 20 ATC2 classes. Pick a class from the menu.</p>{classes}</section>
 
@@ -202,7 +204,7 @@ TEMPLATE = """<!DOCTYPE html>
 
 <section><h2>Who prescribes</h2><p>Hospital doctors' prescriptions filled in community pharmacies grew by 76%; GPs' by 12%.</p>{prescribers}</section>
 
-<section><h2>Biosimilar uptake</h2><p>Share of boxes still dispensed as the originator brand, 2025. Hover for spending and indicative savings.</p>{biosimilars}</section>
+<section><h2>Biosimilar uptake</h2><p>Share of boxes still dispensed as the originator brand, 2025. Yellow: biosimilars launched only in 2025. Hover for spending, launch year and indicative savings.</p>{biosimilars}</section>
 
 <section><h2>Regions</h2><p>Growth by region of residence of the patient (not adjusted for population change).</p>{regions}</section>
 

@@ -1,7 +1,7 @@
-effect,eur_m
-Spending 2019,19143.8
-Volume (existing drugs),8032.5
-Price & mix (existing drugs),-5075.1
-Drugs launched since 2019,5782.9
-Drugs withdrawn,-441.7
-Spending 2025,27442.4
+effect,eur_m,low_eur_m,high_eur_m
+Spending 2019,19143.8,,
+Volume (existing drugs),7338.1,6643.7,8032.5
+Price & mix (existing drugs),-4380.7,-5075.1,-3686.3
+Drugs launched since 2019,5782.9,,
+Drugs withdrawn,-441.7,,
+Spending 2025,27442.4,,

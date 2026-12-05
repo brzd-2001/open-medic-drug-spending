@@ -92,9 +92,14 @@ def price_volume_bridge(cip):
 
     - new:     molecules not reimbursed in FIRST (launches, new reimbursements)
     - exits:   molecules no longer reimbursed in LAST
-    - volume:  more or fewer boxes of molecules present both years, at FIRST cost per box
+    - volume:  more or fewer boxes of molecules present both years
     - price & mix: change in reimbursed cost per box of those molecules (price cuts,
                generics, but also a shift towards stronger or bigger packs)
+
+    Splitting a change in (boxes x cost per box) into a volume part and a price part
+    depends on which factor is held at its old value. Each effect is therefore valued
+    at the average of the FIRST and LAST values of the other factor (a symmetric,
+    Shapley-style split); both one-sided versions are reported as a range.
     """
     key = "ATC5"
     a = cip[cip.year == FIRST].groupby(key)[["REM", "BOITES"]].sum()
@@ -103,16 +108,23 @@ def price_volume_bridge(cip):
     both = both[(both.BOITES_0 > 0) & (both.BOITES_1 > 0)]
     p0 = both.REM_0 / both.BOITES_0
     p1 = both.REM_1 / both.BOITES_1
-    volume = ((both.BOITES_1 - both.BOITES_0) * p0).sum()
-    price = ((p1 - p0) * both.BOITES_1).sum()
+    d_boxes, d_price = both.BOITES_1 - both.BOITES_0, p1 - p0
+    volume = (d_boxes * (p0 + p1) / 2).sum()
+    price = (d_price * (both.BOITES_0 + both.BOITES_1) / 2).sum()
+    # One-sided versions, for the range quoted in the README
+    vol_lo, vol_hi = sorted([(d_boxes * p0).sum(), (d_boxes * p1).sum()])
+    pr_lo, pr_hi = sorted([(d_price * both.BOITES_0).sum(), (d_price * both.BOITES_1).sum()])
     new = b.loc[~b.index.isin(both.index), "REM"].sum()
     exits = -a.loc[~a.index.isin(both.index), "REM"].sum()
     bridge = pd.DataFrame({
         "effect": [f"Spending {FIRST}", "Volume (existing drugs)", "Price & mix (existing drugs)",
                    f"Drugs launched since {FIRST}", "Drugs withdrawn", f"Spending {LAST}"],
         "eur_m": [a.REM.sum(), volume, price, new, exits, b.REM.sum()],
+        "low_eur_m": [None, vol_lo, pr_lo, None, None, None],
+        "high_eur_m": [None, vol_hi, pr_hi, None, None, None],
     })
-    bridge["eur_m"] = (bridge.eur_m / 1e6).round(1)
+    for col in ["eur_m", "low_eur_m", "high_eur_m"]:
+        bridge[col] = (bridge[col].astype(float) / 1e6).round(1)
     check = a.REM.sum() + volume + price + new + exits - b.REM.sum()
     assert abs(check) < 1e3, f"bridge does not close: {check}"
     return bridge
@@ -230,8 +242,16 @@ def biosimilar_uptake(cip):
     g["bios_cost_per_box"] = g.REM_bios / g.BOITES_bios
     g["indicative_savings_m"] = ((g.orig_cost_per_box - g.bios_cost_per_box).clip(lower=0)
                                  * g.BOITES_orig / 1e6).fillna(0)
+    # Year biosimilars first appear in the data (FIRST means "on sale by FIRST")
+    allyears = cip[cip.L_ATC5.isin(BIOSIMILAR_MARKETS)].copy()
+    b_all = allyears.l_cip13.str.split().str[0].str.upper()
+    allyears = allyears[~b_all.isin(NOT_INTERCHANGEABLE)]
+    b_all = b_all[allyears.index]
+    is_bios = [b not in BIOSIMILAR_MARKETS[m] for b, m in zip(b_all, allyears.L_ATC5)]
+    bios_rows = allyears[is_bios]
+    g["first_biosimilar_year"] = bios_rows[bios_rows.BOITES > 0].groupby("L_ATC5").year.min()
     out = g[["total_rem_m", "originator_share_of_boxes_pct", "orig_cost_per_box",
-             "bios_cost_per_box", "indicative_savings_m"]]
+             "bios_cost_per_box", "indicative_savings_m", "first_biosimilar_year"]]
     return out.sort_values("total_rem_m", ascending=False).round(1).reset_index()
 
 
@@ -287,7 +307,10 @@ def main():
 
     bios = biosimilar_uptake(cip)
     bios.to_csv(TABLES / "biosimilar_uptake.csv", index=False)
-    print(bios.to_string(), f"\nTotal indicative biosimilar savings: {bios.indicative_savings_m.sum():.1f} M EUR")
+    new_markets = bios.first_biosimilar_year == LAST
+    print(bios.to_string(),
+          f"\nTotal indicative biosimilar savings: {bios.indicative_savings_m.sum():.1f} M EUR",
+          f"\n  of which markets opened in {LAST}: {bios.loc[new_markets, 'indicative_savings_m'].sum():.1f} M EUR")
 
 
 if __name__ == "__main__":

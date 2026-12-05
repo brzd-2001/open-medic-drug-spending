@@ -76,7 +76,8 @@ def fig_bridge():
     fig, ax = plt.subplots(figsize=(8, 4.4))
     # Methods:
     # 1. Grouped reimbursed spending by molecule (ATC5, harmonised to the 2025 ATC version) for 2019 and 2025.
-    # 2. Molecules sold both years: volume effect = change in boxes x 2019 cost per box; price & mix = change in cost per box x 2025 boxes.
+    # 2. Molecules sold both years: volume effect = change in boxes x average 2019/2025 cost per box;
+    #    price & mix = change in cost per box x average 2019/2025 boxes (symmetric split; one-sided versions give the range).
     # 3. Molecules first reimbursed after 2019 count as launches; molecules gone by 2025 as withdrawals.
     # 4. The five effects add up exactly to the 2025 total (checked in analysis.py).
     running = 0
@@ -96,8 +97,11 @@ def fig_bridge():
     ax.set_ylabel("bn EUR reimbursed")
     ax.set_ylim(0, 35)
     ax.grid(axis="x", visible=False)
-    ax.set_title("Cheaper boxes saved 5 bn EUR; volume and new drugs added 14 bn")
-    subtitle(ax, "Change in reimbursed spending 2019 to 2025, split molecule by molecule")
+    saved = -b.bn.iloc[2]
+    added = b.bn.iloc[1] + b.bn.iloc[3]
+    ax.set_title(f"Cheaper boxes saved {saved:.1f} bn EUR; volume and new drugs added {added:.0f} bn")
+    subtitle(ax, f"Change in reimbursed spending 2019 to 2025, molecule by molecule "
+                 f"(price & mix range: {b.low_eur_m.iloc[2] / 1e3:.1f} to {b.high_eur_m.iloc[2] / 1e3:.1f} bn)")
     source(fig)
     fig.savefig(FIG / "02_growth_bridge.png")
     plt.close(fig)
@@ -181,20 +185,24 @@ def fig_biosimilars():
     # 1. 2025 packs of 14 biologic molecules that have biosimilars; each pack classed as originator brand or biosimilar by brand name.
     # 2. Originator share = originator boxes / all boxes of the molecule (non-interchangeable brands Toujeo and Lyumjev left out).
     # 3. Indicative savings = originator boxes x (originator - biosimilar average reimbursed cost per box), not adjusted for strength or pack mix.
+    # 4. Biosimilar launch year = first year with biosimilar boxes in Open Medic 2019-2025 (2019 means on sale by 2019).
     y = list(range(len(b)))[::-1]
-    ax.barh(y, b.originator_share_of_boxes_pct, color=ORANGE, height=0.62)
-    for yi, s, sav in zip(y, b.originator_share_of_boxes_pct, b.indicative_savings_m):
-        note = f"{s:.0f}%" + (f"   ~{sav:.0f} M EUR" if sav >= 5 else "")
-        ax.text(s + 1, yi, note, va="center", fontsize=8.5)
+    new = b.first_biosimilar_year == b.first_biosimilar_year.max()
+    ax.barh(y, b.originator_share_of_boxes_pct, color=[YELLOW if n else ORANGE for n in new], height=0.62)
+    for yi, s, sav, yr in zip(y, b.originator_share_of_boxes_pct, b.indicative_savings_m, b.first_biosimilar_year):
+        since = "by 2019" if yr == b.first_biosimilar_year.min() else f"since {yr:.0f}"
+        note = f"{s:.0f}%  ·  biosimilars {since}" + (f"  ·  ~{sav:.0f} M EUR" if sav >= 5 else "")
+        ax.text(s + 1, yi, note, va="center", fontsize=8)
     ax.set_yticks(y, [molecule_en(x) for x in b.L_ATC5], fontsize=9)
-    ax.set_xlim(0, 125)
+    ax.set_xlim(0, 160)
     ax.set_xticks([0, 25, 50, 75, 100])
     ax.set_xlabel("Originator brand share of boxes dispensed in 2025 (%)")
     ax.grid(axis="y", visible=False)
     ax.spines["left"].set_visible(False)
     ax.tick_params(axis="y", length=0)
-    ax.set_title("The next biosimilar wave is still untapped")
-    subtitle(ax, f"Labels: originator share; indicative savings if switched (total ~{b.indicative_savings_m.sum():.0f} M EUR)")
+    ax.set_title("The next biosimilar wave is just starting")
+    subtitle(ax, f"Yellow: biosimilars launched in {b.first_biosimilar_year.max():.0f}. "
+                 f"Indicative savings if switched: ~{b.indicative_savings_m.sum():.0f} M EUR in total")
     source(fig)
     fig.savefig(FIG / "06_biosimilars.png")
     plt.close(fig)
