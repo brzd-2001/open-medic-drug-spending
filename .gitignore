@@ -1,0 +1,6 @@
+# Raw Open Medic zips (~25 MB each): re-download with src/download.py
+data/raw/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.DS_Store
